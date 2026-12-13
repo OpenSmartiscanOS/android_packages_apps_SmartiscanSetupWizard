@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">設定精靈</string>
+    <string name="next_step">下一步</string>
+    <string name="skip">跳過</string>
+    <string name="wizard_complete_title">成功設定手機</string>
+    <string name="wizard_complete_text">開始使用手機</string>
+    <string name="frame_home_title">回到桌面和多工</string>
+    <string name="frame_home_desc">在任意介面下，從螢幕底部向上輕掃即可回到桌面；若要查看最近使用的應用程式，向上輕掃後稍作停留</string>
+    <string name="frame_back_title">回上一層</string>
+    <string name="frame_back_desc">若要取消目前操作或返回上一級頁面，可在螢幕左右邊緣向內輕掃</string>
+    <string name="frame_switch_title">切換應用程式</string>
+    <string name="frame_switch_desc">在任意應用程式中，沿螢幕底部邊緣向右劃動一段距離，即可切換至最近使用的應用程式</string>
+    <string name="one_hand_mode_title">左右手模式</string>
+    <string name="one_hand_mode_left_hand_prefer">我習慣用左手單手操作</string>
+    <string name="one_hand_mode_right_hand_prefer">我習慣用右手單手操作</string>
+    <string name="text_brightness">亮度</string>
+    <string name="text_volume">音量鍵</string>
+    <string name="text_home">回到桌面</string>
+    <string name="text_back">返回</string>
+    <string name="text_menu">菜單</string>
+    <string name="service_title">服務</string>
+    <string name="location_title">定位服務</string>
+    <string name="location_tips">系統將使用位置資訊以為你提供更具針對性的服務，包括基於位置的天氣資訊和自動設置日期和時間等功能。每個應用程式或功能在使用定位服務前必須獲得你的許可，如果不希望其中一個或多個應用程式使用你的位置資訊，可在“權限管理”中禁用該應用程式的“獲取定位”權限</string>
+</resources>

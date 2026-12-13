@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">セットアップ</string>
+    <string name="next_step">次へ</string>
+    <string name="skip">スキップ</string>
+    <string name="wizard_complete_title">セットアップ完了</string>
+    <string name="wizard_complete_text">携帯端末の使用開始</string>
+    <string name="frame_home_title">デスクトップとマルチタスクに戻る</string>
+    <string name="frame_home_desc">任意のページで、画面の下部から上にスワイプすると、HOME画面に戻ります。最近使用したアプリを確認するには、上にスワイプして指を少し止めてください</string>
+    <string name="frame_back_title">前へ</string>
+    <string name="frame_back_desc">現在の操作をキャンセルするか、または前のページに戻る場合は、画面の左右の端を内側にスワイプしてください</string>
+    <string name="frame_switch_title">アプリをシフト</string>
+    <string name="frame_switch_desc">任意のアプリで、画面の下端に沿って右にスワイプすると、最近使用したアプリに切り替わります</string>
+    <string name="one_hand_mode_title">片手モード</string>
+    <string name="one_hand_mode_left_hand_prefer">左手で操作します</string>
+    <string name="one_hand_mode_right_hand_prefer">右手で操作します</string>
+    <string name="text_brightness">画面の明るさ</string>
+    <string name="text_volume">音量</string>
+    <string name="text_home">ホーム</string>
+    <string name="text_back">戻る</string>
+    <string name="text_menu">メニュー</string>
+    <string name="service_title">サービス</string>
+    <string name="location_title">位置情報サービス</string>
+    <string name="location_tips">位置別の気象情報や自動日時設定などの機能を含むカスタムサービスを提供するため、システムは位置情報を利用します。各アプリまたは機能が位置情報サービスを利用する前に、許可を取得する必要があります。一部のアプリで位置情報を利用したくない場合は、「許可管理」でそのアプリの「位置情報」の使用許可を禁止することができます</string>
+</resources>

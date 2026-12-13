@@ -1,0 +1,55 @@
+package org.smartiscan.setupwizard
+
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import org.smartiscan.setupwizard.pages.CompleteActivity
+import org.smartiscan.setupwizard.pages.OneHandActivity
+import org.smartiscan.setupwizard.pages.ServiceActivity
+
+/**
+ * The page order (user 2026-12-13, spec-a 1.3), the only place it is written. A page shows when it is implemented
+ * ([Page.activity] not null) and [Page.shouldShow] is true at the moment of the jump (not cached), so the A11
+ * branches "service -> fingerprint or complete" follow from the table.
+ */
+object WizardFlow {
+    class Page(
+        val id: String,
+        val activity: Class<out Activity>?,
+        val shouldShow: (Context) -> Boolean = { true },
+    )
+
+    val pages: List<Page> = listOf(
+        Page("language", null),
+        Page("wlan", null),
+        Page("onehand", OneHandActivity::class.java),
+        Page("grid", null),
+        Page("gridtheme", null),
+        Page("theme", null),
+        Page("datetime", null),
+        Page("service", ServiceActivity::class.java) {
+            it.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION)
+        },
+        Page("fingerprint", null),
+        Page("complete", CompleteActivity::class.java),
+    )
+
+    private fun visible(context: Context, page: Page) = page.activity != null && page.shouldShow(context)
+
+    /** The first page after [fromId] that shows (null id: the first page of all). */
+    fun next(context: Context, fromId: String?): Page? {
+        val start = if (fromId == null) 0 else pages.indexOfFirst { it.id == fromId } + 1
+        return pages.drop(start).firstOrNull { visible(context, it) }
+    }
+
+    /**
+     * The back stack to rebuild after a reboot: every page that shows from the first one up to [reachedId] (or only
+     * the first page when nothing was reached or the reached page no longer shows).
+     */
+    fun resumeStack(context: Context, reachedId: String?): List<Page> {
+        val shown = pages.filter { visible(context, it) }
+        if (shown.isEmpty()) return emptyList()
+        val upTo = shown.indexOfFirst { it.id == reachedId }
+        return if (upTo < 0) shown.take(1) else shown.take(upTo + 1)
+    }
+}

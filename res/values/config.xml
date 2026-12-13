@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One-handed page key labels (spec-a 4.5): which keys the device has. Default = the A11 T2/U1/M1 sketch
+         (one key on the left, three on the right, menu / home / back under the screen). A device overlays
+         these with a static (non-RRO) overlay; houji has the right side keys only. -->
+    <bool name="config_onehand_left_key">true</bool>
+    <bool name="config_onehand_right_keys">true</bool>
+    <bool name="config_onehand_nav_keys">true</bool>
+</resources>

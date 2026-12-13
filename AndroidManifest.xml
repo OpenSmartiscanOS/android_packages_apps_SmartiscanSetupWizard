@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.smartiscan.setupwizard">
+
+    <!-- device_provisioned (Global) and user_setup_complete / smartiscan_* (Secure) -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- StatusBarManager.setDisabledForSetup -->
+    <uses-permission android:name="android.permission.STATUS_BAR" />
+    <!-- RoleManager.addRoleHolderAsUser(ROLE_HOME) at the end -->
+    <uses-permission android:name="android.permission.MANAGE_ROLE_HOLDERS" />
+
+    <application
+        android:name=".WizardApp"
+        android:directBootAware="true"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/WizardTheme">
+
+        <!-- HOME while the setup is not complete (A11 SetupWizardActivity, LOS SetupWizardActivity priority 9;
+             SmartiscanLauncher is 2). Disabled when the wizard finishes. -->
+        <activity
+            android:name=".WizardEntryActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/empty"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:priority="10">
+                <action android:name="android.intent.action.MAIN" />
+                <action android:name="android.intent.action.DEVICE_INITIALIZATION_WIZARD" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".pages.OneHandActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".pages.ServiceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".pages.CompleteActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/WizardTheme.OverWallpaper" />
+    </application>
+</manifest>

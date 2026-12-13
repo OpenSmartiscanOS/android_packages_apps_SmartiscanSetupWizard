@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Setup</string>
+    <string name="empty"></string>
+    <string name="next_step">Next</string>
+    <string name="skip">Skip</string>
+    <string name="wizard_complete_title">Setup Complete</string>
+    <string name="wizard_complete_text">Start Using Your Phone</string>
+    <string name="frame_home_title">Home and Overview</string>
+    <string name="frame_home_desc">On any page, swipe from screen bottom upward to return to the desktop. To check the recently used apps, swipe upward and stay for a while</string>
+    <string name="frame_back_title">Back</string>
+    <string name="frame_back_desc">To cancel the current operation or return to previous page, swipe inward from the left/right edge of the screen</string>
+    <string name="frame_switch_title">Switch app</string>
+    <string name="frame_switch_desc">In any App, swipe rightward for a distance along the bottom edge of the screen to switch to the recent App</string>
+    <string name="one_hand_mode_title">One-handed Mode</string>
+    <string name="one_hand_mode_left_hand_prefer">I Use My Left Hand</string>
+    <string name="one_hand_mode_right_hand_prefer">I Use My Right Hand</string>
+    <string name="text_brightness">Brightness</string>
+    <string name="text_volume">Volume</string>
+    <string name="text_home">Home</string>
+    <string name="text_back">Back</string>
+    <string name="text_menu">Menu</string>
+    <string name="service_title">Service</string>
+    <string name="location_title">Location Service</string>
+    <string name="location_tips">The system uses location to provide you with more specific services, including location based weather information and auto date &amp; time settings. Each App or function needs your permission before using location. If you do not want one or more Apps to use your location, you may deny the Get Location permission in the Permission Management</string>
+</resources>

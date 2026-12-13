@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privileged permissions of the Smartiscan setup wizard (P1.6). -->
+<permissions>
+    <privapp-permissions package="org.smartiscan.setupwizard">
+        <!-- device_provisioned, user_setup_complete and the smartiscan_* keys the pages write -->
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- StatusBarManager.setDisabledForSetup while the wizard runs -->
+        <permission name="android.permission.STATUS_BAR" />
+    </privapp-permissions>
+</permissions>

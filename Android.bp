@@ -1,0 +1,44 @@
+// P1.6: org.smartiscan.setupwizard, a rewrite of the A11 setup wizard (com.smartisanos.setupwizard plus the
+// wizard mode pages A11 kept in SettingsSmartisan). Spec: docs/rebuild/setupwizard-p16-spec-{a,b}.md in
+// smartiscan_open. Replaces the LineageOS wizard and AOSP Provision (both are HOME and would finish the
+// setup on their own). Only installed when SMARTISCAN_SETUPWIZARD is 1 (vendor/smartiscan), so 0 gives the
+// LineageOS wizard back.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "SmartiscanSetupWizard",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "system_current",
+    min_sdk_version: "36",
+    libs: [
+        "org.smartiscan.ui.stubs.system",
+        "org.smartiscan.sdk.stubs.system",
+    ],
+    uses_libs: [
+        "org.smartiscan.ui",
+        "org.smartiscan.sdk",
+    ],
+    system_ext_specific: true,
+    privileged: true,
+    certificate: "platform",
+    overrides: [
+        "LineageSetupWizard",
+        "Provision",
+    ],
+    required: ["privapp-permissions-org.smartiscan.setupwizard.xml"],
+    optimize: {
+        enabled: false,
+    },
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-org.smartiscan.setupwizard.xml",
+    src: "privapp-permissions-org.smartiscan.setupwizard.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
