@@ -51,8 +51,7 @@ class FingerprintEnrollActivity : WizardPageActivity() {
     private var enrolledHere = 0
     private var maxFingerprints = 5
 
-    private lateinit var art: FingerprintArt
-    private lateinit var artView: ImageView
+    private lateinit var art: FingerprintProgressView
     private lateinit var edgeView: ImageView
     private lateinit var resultView: ImageView
     private lateinit var badge: ImageView
@@ -67,7 +66,9 @@ class FingerprintEnrollActivity : WizardPageActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         if (isFinishing) return
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Debuggable builds only: screenshots possible with extra NO_SECURE (same as SetLockActivity).
+        val noSecure = android.os.Build.TYPE != "user" && intent.getBooleanExtra(SetLockActivity.EXTRA_NO_SECURE, false)
+        if (!noSecure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (SetupSessionHolder.session == null) {
             finish()
             return
@@ -89,9 +90,8 @@ class FingerprintEnrollActivity : WizardPageActivity() {
             visibility = View.GONE
         }
         illustration.addView(edgeView, FrameLayout.LayoutParams(-1, -1))
-        art = FingerprintArt(this, size = ART_ICON).apply { ring = true }
-        artView = ImageView(this).apply { setImageDrawable(art) }
-        illustration.addView(artView, FrameLayout.LayoutParams(-1, -1))
+        art = FingerprintProgressView(this)
+        illustration.addView(art, FrameLayout.LayoutParams(-1, -1))
         resultView = ImageView(this).apply { alpha = 0f }
         illustration.addView(resultView, FrameLayout.LayoutParams(-1, -1))
         badge = ImageView(this).apply { visibility = View.INVISIBLE }
@@ -143,7 +143,9 @@ class FingerprintEnrollActivity : WizardPageActivity() {
             state = if (remaining == 0) State.ENROLLED else State.ENROLLING
             if (remaining == 0) {
                 enrolledHere++
-                main.postDelayed({ if (state == State.ENROLLED) finishEnroll() }, DONE_DELAY)
+                art.setProgress(total, total)
+                // A11: 100 ms after the last piece's animation has ended
+                main.postDelayed({ if (state == State.ENROLLED) finishEnroll() }, art.pendingMs() + DONE_DELAY)
             }
             render()
         }
@@ -187,6 +189,7 @@ class FingerprintEnrollActivity : WizardPageActivity() {
         state = State.INIT
         total = 0
         remaining = -1
+        art.reset()
         restarting = false
         render()
         SetupSessionHolder.io.execute {
@@ -206,6 +209,7 @@ class FingerprintEnrollActivity : WizardPageActivity() {
         state = State.INIT
         total = 0
         remaining = -1
+        art.reset()
         resultView.alpha = 0f
         badge.visibility = View.INVISIBLE
         tips.setTextColor(TIPS_NORMAL)
@@ -279,10 +283,9 @@ class FingerprintEnrollActivity : WizardPageActivity() {
                 else -> getString(R.string.fp_edge_progress, done() - centreSteps(), edgeSteps())
             }
         }
-        art.progress = if (total == 0) 0f else done().toFloat() / total
-        artView.invalidate()
+        art.setProgress(done(), total)
         edgeView.visibility = if (inEdge() && state == State.ENROLLING) View.VISIBLE else View.GONE
-        artView.visibility = if (state == State.DONE || state == State.ERROR) View.INVISIBLE else View.VISIBLE
+        art.visibility = if (state == State.DONE || state == State.ERROR) View.INVISIBLE else View.VISIBLE
         if (state == State.INIT || state == State.ENROLLING) {
             if (tipsBlink == null && !pressedTipShown()) showTip(defaultTip(), blink = false)
         }
@@ -343,8 +346,7 @@ class FingerprintEnrollActivity : WizardPageActivity() {
     private companion object {
         const val HEADER = 240f
         const val ART_SIZE = 636f
-        const val ART_ICON = 275f
-        const val DONE_DELAY = 400L
+        const val DONE_DELAY = 100L
         const val SAME_AREA = 1106
         const val CANCELED = 5
         const val TIPS_NORMAL = 0x80000000.toInt()

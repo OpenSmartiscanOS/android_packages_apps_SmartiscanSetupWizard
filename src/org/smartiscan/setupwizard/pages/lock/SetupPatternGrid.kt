@@ -129,7 +129,7 @@ class SetupPatternGrid(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         if (themed) { drawThemed(canvas); return }
-        val accent = if (wrong) 0xFFD44D44.toInt() else 0xFFE65E54.toInt()
+        val accent = if (wrong) 0xFFAE0400.toInt() else 0xFF0044E4.toInt()
         if (cells.isNotEmpty()) {
             path.reset()
             cells.forEachIndexed { i, c ->
@@ -167,7 +167,7 @@ class SetupPatternGrid(context: Context) : View(context) {
         bg.setBounds(l, 0, l + bg.intrinsicWidth, bg.intrinsicHeight)
         bg.draw(canvas)
         if (cells.isEmpty()) return
-        val accent = if (wrong) 0xFFAE0400.toInt() else 0xFF808080.toInt()
+        val accent = if (wrong) 0xFFAE0400.toInt() else 0xFF0044E4.toInt()
         path.reset()
         cells.forEachIndexed { i, c ->
             val x = drawn(c % 3); val y = drawn(c / 3)

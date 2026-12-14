@@ -185,9 +185,11 @@ class WlanActivity : WizardPageActivity() {
         aps.forEachIndexed { i, ap ->
             val row = ListItemText(this).apply {
                 title = ap.ssid
-                setIcon(ThemeManager.from(context).getDrawable("app.setupwizard.wifi.signal_${bars(ap.level)}")
-                    ?: SignalGlyph(Design.scale(context), bars(ap.level), ap.secured))
+                val key = if (ap.secured) "app.setupwizard.wifi.signal_lock_${bars(ap.level)}" else "app.setupwizard.wifi.signal_${bars(ap.level)}"
+                setIcon(ThemeManager.from(context).getDrawable(key) ?: SignalGlyph(Design.scale(context), bars(ap.level), ap.secured))
                 summary = summaryOf(ap)
+                // TODO: A11 shows the round detail button (arrow_round_s_btn_*) on every row, enabled only for connected/saved
+                // APs; waits for a user decision, see /tmp/wizard-leftovers-research.md section 1 (app.setupwizard.wifi.detail).
                 setArrowVisible(false)
                 groupPosition = when {
                     aps.size == 1 -> ListItem.GroupPosition.SINGLE

@@ -118,18 +118,13 @@ internal class ClockFallback(context: Context) : ShapeDrawable(context) {
 /**
  * The fingerprint line art when the theme has no picture (spec-b 9.7: banner.fingerprint, fp.*): concentric ridge arcs
  * with gaps, grey (#E8E8E8 on the intro banner, measured on A11 wz-fp.png: x 428~649, y 362~637 = 221 x 275), centred
- * in the bounds. [size] is the design height of the drawing. With [progress] > 0 a ring in [accent] around it shows
- * how far the enrolment is (no A11 counterpart, the A11 FrontFingerprintAnimView frames are not extracted).
+ * in the bounds. [size] is the design height of the drawing.
  */
 internal class FingerprintArt(
     context: Context,
     private val color: Int = 0xFFE8E8E8.toInt(),
     private val size: Float = 275f,
 ) : ShapeDrawable(context) {
-    var progress = 0f
-        set(v) { field = v.coerceIn(0f, 1f); invalidateSelf() }
-    var accent = 0xFFE65E54.toInt()
-    var ring = false
     /** Design px the drawing sits off the bounds centre (the open ridges make it look low otherwise). */
     var offsetY = 0f
 
@@ -148,17 +143,6 @@ internal class FingerprintArt(
             val r = h * (0.064f + 0.052f * i)
             val rect = RectF(cx - r, cy - r * 1.36f, cx + r, cy + r * 1.36f)
             canvas.drawArc(rect, -90f + gaps[i], 360f - 2 * gaps[i] - (if (i % 2 == 0) 30f else 0f), false, paint)
-        }
-        if (ring) {
-            val rr = bounds.width() / 2f - 12f * s
-            val rect = RectF(cx - rr, cy - rr, cx + rr, cy + rr)
-            paint.strokeWidth = 12f * s
-            paint.color = 0xFFEDEDED.toInt()
-            canvas.drawArc(rect, 0f, 360f, false, paint)
-            if (progress > 0f) {
-                paint.color = accent
-                canvas.drawArc(rect, -90f, 360f * progress, false, paint)
-            }
         }
     }
 }
