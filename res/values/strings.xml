@@ -63,4 +63,14 @@
     <string name="theme_local">Local Themes</string>
     <string name="theme_current">Current</string>
     <string name="setup_theme_apply_failed">Couldn\'t apply this theme</string>
+
+    <!-- Date and time page (spec-b 8.6) -->
+    <string name="datetime_title">Set Date and Time</string>
+    <string name="datetime_date">Date</string>
+    <string name="datetime_time">Time</string>
+    <string name="datetime_zone">Timezone</string>
+    <string name="datetime_24h">24-Hour Format</string>
+    <string name="datetime_zone_title">Timezone</string>
+    <string name="datetime_set_date">Set date</string>
+    <string name="datetime_set_time">Set time</string>
 </resources>

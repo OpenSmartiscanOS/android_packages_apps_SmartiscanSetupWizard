@@ -10,5 +10,8 @@
         <permission name="org.smartiscan.permission.SETUP_WIZARD" />
         <!-- IMEI in the device info dialog of the language page -->
         <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+        <!-- AlarmManager.setTime / setTimeZone on the date and time page -->
+        <permission name="android.permission.SET_TIME" />
+        <permission name="android.permission.SET_TIME_ZONE" />
     </privapp-permissions>
 </permissions>

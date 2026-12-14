@@ -62,4 +62,14 @@
     <string name="theme_local">로컬 테마</string>
     <string name="theme_current">현재</string>
     <string name="setup_theme_apply_failed">이 테마를 적용할 수 없습니다</string>
+
+    <!-- Date and time page (spec-b 8.6) -->
+    <string name="datetime_title">날짜 및 시간 설정</string>
+    <string name="datetime_date">날짜</string>
+    <string name="datetime_time">시간</string>
+    <string name="datetime_zone">시간대</string>
+    <string name="datetime_24h">24시간 형식</string>
+    <string name="datetime_zone_title">시간대</string>
+    <string name="datetime_set_date">날짜 설정</string>
+    <string name="datetime_set_time">시간 설정</string>
 </resources>

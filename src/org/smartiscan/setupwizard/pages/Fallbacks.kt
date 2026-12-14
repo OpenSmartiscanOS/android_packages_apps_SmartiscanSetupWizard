@@ -90,3 +90,27 @@ internal class SelectedMark(context: Context, private val diameter: Float, priva
         canvas.drawPath(p, paint)
     }
 }
+
+/**
+ * The grey clock of the date page card when the theme has no app.setupwizard.banner.date: ring (outer 318, stroke 27,
+ * #E9E9E9) and three hands, centred in the bounds (sizes measured on A11 wz-datetime.png).
+ */
+internal class ClockFallback(context: Context) : ShapeDrawable(context) {
+    override fun draw(canvas: Canvas) {
+        val cx = bounds.exactCenterX()
+        val cy = bounds.exactCenterY() + OFFSET_Y * s
+        paint.style = Paint.Style.STROKE
+        paint.color = 0xFFE9E9E9.toInt()
+        paint.strokeWidth = 27f * s
+        canvas.drawCircle(cx, cy, (159f - 13.5f) * s, paint)
+        paint.strokeWidth = 12f * s
+        paint.strokeCap = Paint.Cap.ROUND
+        canvas.drawLine(cx - 70f * s, cy - 45f * s, cx, cy, paint)
+        canvas.drawLine(cx + 90f * s, cy - 57f * s, cx, cy, paint)
+        canvas.drawLine(cx, cy, cx, cy + 145f * s, paint)
+    }
+
+    private companion object {
+        const val OFFSET_Y = 0f
+    }
+}

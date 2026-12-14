@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import org.smartiscan.setupwizard.pages.CompleteActivity
+import org.smartiscan.setupwizard.pages.DateTimeActivity
 import org.smartiscan.setupwizard.pages.GridActivity
 import org.smartiscan.setupwizard.pages.GridThemeActivity
 import org.smartiscan.setupwizard.pages.ThemeActivity
@@ -33,7 +34,7 @@ object WizardFlow {
         Page("grid", GridActivity::class.java) { GridActivity.options(it).size >= 2 },
         Page("gridtheme", GridThemeActivity::class.java),
         Page("theme", ThemeActivity::class.java) { ThemeActivity.hasThemes(it) },
-        Page("datetime", null),
+        Page("datetime", DateTimeActivity::class.java),
         Page("service", ServiceActivity::class.java) {
             it.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION)
         },

@@ -62,4 +62,14 @@
     <string name="theme_local">ローカルテーマ</string>
     <string name="theme_current">現在</string>
     <string name="setup_theme_apply_failed">このテーマを適用できません</string>
+
+    <!-- Date and time page (spec-b 8.6) -->
+    <string name="datetime_title">日時の設定</string>
+    <string name="datetime_date">日付</string>
+    <string name="datetime_time">時間</string>
+    <string name="datetime_zone">タイムゾーン</string>
+    <string name="datetime_24h">24時間表示</string>
+    <string name="datetime_zone_title">タイムゾーン</string>
+    <string name="datetime_set_date">日付設定</string>
+    <string name="datetime_set_time">時刻設定</string>
 </resources>

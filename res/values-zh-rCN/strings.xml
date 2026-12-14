@@ -62,4 +62,14 @@
     <string name="theme_local">本地主题</string>
     <string name="theme_current">当前</string>
     <string name="setup_theme_apply_failed">无法应用该主题</string>
+
+    <!-- Date and time page (spec-b 8.6) -->
+    <string name="datetime_title">设置日期和时间</string>
+    <string name="datetime_date">日期</string>
+    <string name="datetime_time">时间</string>
+    <string name="datetime_zone">时区</string>
+    <string name="datetime_24h">24 小时制</string>
+    <string name="datetime_zone_title">选择时区</string>
+    <string name="datetime_set_date">设置日期</string>
+    <string name="datetime_set_time">设置时间</string>
 </resources>
