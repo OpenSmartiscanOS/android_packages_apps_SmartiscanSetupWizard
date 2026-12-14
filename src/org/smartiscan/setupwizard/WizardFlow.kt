@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import org.smartiscan.setupwizard.pages.CompleteActivity
 import org.smartiscan.setupwizard.pages.DateTimeActivity
+import org.smartiscan.setupwizard.pages.FingerprintIntroActivity
+import org.smartiscan.setupwizard.pages.lock.SetupSessionHolder
 import org.smartiscan.setupwizard.pages.GridActivity
 import org.smartiscan.setupwizard.pages.GridThemeActivity
 import org.smartiscan.setupwizard.pages.ThemeActivity
@@ -38,7 +40,7 @@ object WizardFlow {
         Page("service", ServiceActivity::class.java) {
             it.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION)
         },
-        Page("fingerprint", null),
+        Page("fingerprint", FingerprintIntroActivity::class.java) { SetupSessionHolder.fingerprintStepNeeded(it) },
         Page("complete", CompleteActivity::class.java),
     )
 
