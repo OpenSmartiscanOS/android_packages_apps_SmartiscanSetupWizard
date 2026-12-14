@@ -15,7 +15,6 @@ import android.widget.ListView
 import android.icu.text.Collator
 import android.icu.text.TimeZoneNames
 import android.icu.util.TimeZone as IcuTimeZone
-import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 import org.smartiscan.setupwizard.R
@@ -28,8 +27,8 @@ import org.smartiscan.ui.widget.ListItemCheck
  * arrow and the system back return to the date page, a tap on a row sets the zone and returns. It lies on the
  * wizard stack with the id of the date page, so a reboot resumes on the date page.
  *
- * The list is built from public ICU data (Q15): one row per (UTC offset, display name) over the canonical location
- * zones, sorted by offset and then by name. The row shows the zone name and "GMT+08:00" and ticks the current zone.
+ * The list is built from public ICU data (Q15): one row per city (the canonical location zones, about 400), sorted by
+ * UTC offset and then by name. The row shows the city and "GMT+08:00" and ticks the current zone.
  * It is built on a worker thread; rows are views of a plain [ListView] (recycled), so a few hundred rows scroll
  * without cost.
  */
@@ -38,7 +37,7 @@ class TimeZoneActivity : WizardPageActivity() {
     override val showBottomBar = false
     override fun titleText(): CharSequence = getString(R.string.datetime_zone_title)
 
-    private class Zone(val name: String, val offset: Int, val gmt: String, val ids: List<String>, val id: String)
+    private class Zone(val name: String, val offset: Int, val gmt: String, val id: String)
 
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -109,55 +108,39 @@ class TimeZoneActivity : WizardPageActivity() {
         finish()
     }
 
-    /** The rows and the index of the current zone (-1 when none matches). */
+    /**
+     * The rows and the index of the current zone (-1 when none matches): one row per city (ICU canonical location
+     * zones, about 400), labelled with the localized exemplar city ("上海", "香港"; user 2026-12-14), sorted by offset
+     * and then by name. Cities with the same name get their region name appended.
+     */
     private fun build(locale: Locale): Pair<List<Zone>, Int> {
         val now = System.currentTimeMillis()
         val names = TimeZoneNames.getInstance(locale)
         val ids = IcuTimeZone.getAvailableIDs(IcuTimeZone.SystemTimeZoneType.CANONICAL_LOCATION, null, null)
-        val country = locale.country
-        val groups = LinkedHashMap<String, MutableList<String>>()
-        val offsets = HashMap<String, Int>()
-        val labels = HashMap<String, String>()
-        for (id in ids) {
-            val tz = IcuTimeZone.getTimeZone(id)
-            val offset = tz.getOffset(now)
-            val type = if (tz.inDaylightTime(Date(now))) TimeZoneNames.NameType.LONG_DAYLIGHT
-            else TimeZoneNames.NameType.LONG_STANDARD
-            val name = names.getDisplayName(id, type, now)?.takeIf { it.isNotEmpty() }
-                ?: names.getExemplarLocationName(id)?.takeIf { it.isNotEmpty() }
+        val cities = ids.associateWith { id ->
+            names.getExemplarLocationName(id)?.takeIf { it.isNotEmpty() }
                 ?: id.substringAfterLast('/').replace('_', ' ')
-            val key = "$offset|$name"
-            groups.getOrPut(key) { ArrayList() }.add(id)
-            offsets[key] = offset
-            labels[key] = name
         }
+        val duplicated = cities.values.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         val collator = Collator.getInstance(locale)
-        val rows = groups.map { (key, members) ->
-            val offset = offsets.getValue(key)
-            Zone(labels.getValue(key), offset, gmt(offset), members, representative(names, members, country, now))
+        val rows = ids.map { id ->
+            val offset = IcuTimeZone.getTimeZone(id).getOffset(now)
+            var name = cities.getValue(id)
+            if (name in duplicated) {
+                val region = IcuTimeZone.getRegion(id)
+                val regionName = Locale.Builder().setRegion(region).build().getDisplayCountry(locale)
+                if (regionName.isNotEmpty()) name = "$name ($regionName)"
+            }
+            Zone(name, offset, gmt(offset), id)
         }.sortedWith { a, b -> if (a.offset != b.offset) a.offset.compareTo(b.offset) else collator.compare(a.name, b.name) }
 
         val here = IcuTimeZone.getCanonicalID(java.util.TimeZone.getDefault().id) ?: java.util.TimeZone.getDefault().id
-        var index = rows.indexOfFirst { here in it.ids }
+        var index = rows.indexOfFirst { it.id == here }
         if (index < 0) {
             val offset = java.util.TimeZone.getDefault().getOffset(now)
             index = rows.indexOfFirst { it.offset == offset }
         }
         return rows to index
-    }
-
-    /**
-     * The zone id a row sets: the zone of the user's country when the row has one, else the CLDR reference zone of the
-     * zone's metazone (Europe/Paris for Central European Time), else the first id.
-     */
-    private fun representative(names: TimeZoneNames, members: List<String>, country: String, now: Long): String {
-        if (members.size == 1) return members[0]
-        if (country.isNotEmpty()) members.firstOrNull { IcuTimeZone.getRegion(it) == country }?.let { return it }
-        for (id in members) {
-            val mz = names.getMetaZoneID(id, now) ?: continue
-            if (names.getReferenceZoneID(mz, "001") == id) return id
-        }
-        return members.minOf { it }
     }
 
     private fun gmt(offset: Int): String = DateTimeActivity.gmtText(
