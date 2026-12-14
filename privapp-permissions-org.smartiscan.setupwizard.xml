@@ -6,5 +6,9 @@
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
         <!-- StatusBarManager.setDisabledForSetup while the wizard runs -->
         <permission name="android.permission.STATUS_BAR" />
+        <!-- SetupManager (system language, first lock credential, fingerprint) -->
+        <permission name="org.smartiscan.permission.SETUP_WIZARD" />
+        <!-- IMEI in the device info dialog of the language page -->
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
     </privapp-permissions>
 </permissions>

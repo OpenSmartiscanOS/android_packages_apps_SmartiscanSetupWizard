@@ -4,8 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import org.smartiscan.setupwizard.pages.CompleteActivity
+import org.smartiscan.setupwizard.pages.LanguageActivity
 import org.smartiscan.setupwizard.pages.OneHandActivity
 import org.smartiscan.setupwizard.pages.ServiceActivity
+import org.smartiscan.setupwizard.pages.WlanActivity
 
 /**
  * The page order (user 2026-12-13, spec-a 1.3), the only place it is written. A page shows when it is implemented
@@ -20,8 +22,10 @@ object WizardFlow {
     )
 
     val pages: List<Page> = listOf(
-        Page("language", null),
-        Page("wlan", null),
+        Page("language", LanguageActivity::class.java),
+        Page("wlan", WlanActivity::class.java) {
+            it.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI)
+        },
         Page("onehand", OneHandActivity::class.java),
         Page("grid", null),
         Page("gridtheme", null),

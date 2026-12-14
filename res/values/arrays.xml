@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Language page (spec-b 3.2): the five languages our apps carry strings for, A11 order. Labels are each
+         language's own name and are never translated. -->
+    <string-array name="setup_locale_tags" translatable="false">
+        <item>en-US</item>
+        <item>ja-JP</item>
+        <item>ko-KR</item>
+        <item>zh-CN</item>
+        <item>zh-TW</item>
+    </string-array>
+    <string-array name="setup_locale_labels" translatable="false">
+        <item>English</item>
+        <item>日本語</item>
+        <item>한국어</item>
+        <item>中文 (简体)</item>
+        <item>中文 (繁體)</item>
+    </string-array>
+    <string-array name="wifi_security_entries">
+        <item>None</item>
+        <item>WPA/WPA2 PSK</item>
+        <item>WPA3 SAE</item>
+    </string-array>
+</resources>

@@ -37,6 +37,9 @@ abstract class WizardPageActivity : Activity() {
     open val skipMode: SkipMode = SkipMode.NONE
     open fun nextLabel(): CharSequence = getString(R.string.next_step)
 
+    /** False for pages without the bottom button (A11 WLAN page: only the title bar "skip"). */
+    open val showBottomBar: Boolean = true
+
     /** Content background (A11 win_background; the complete page is white). */
     open val contentBackground: Int = 0xFFF2F2F2.toInt()
 
@@ -97,6 +100,21 @@ abstract class WizardPageActivity : Activity() {
         val root = FrameLayout(this)
         root.setBackgroundColor(contentBackground)
 
+        // Header: the status bar area and the title bar on white (A11 status bar 120 + title bar 120).
+        header = FrameLayout(this)
+        header.setBackgroundColor(Color.WHITE)
+        titleBar = TitleBar(this)
+        titleBar.setTitle(titleText())
+        header.addView(titleBar, FrameLayout.LayoutParams(-1, -2))
+        if (backMode == BackMode.ARROW) titleBar.addLeftIcon("widget.titlebar.back").setOnClickListener { goBack() }
+        if (skipMode == SkipMode.RIGHT_BUTTON) {
+            titleBar.addRightView(SmallButton(this).apply {
+                buttonStyle = SmallButton.Style.STANDARD
+                setText(R.string.skip)
+                setOnClickListener { onSkip() }
+            })
+        }
+
         content = FrameLayout(this)
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
         onCreateContent(content)
@@ -119,21 +137,12 @@ abstract class WizardPageActivity : Activity() {
         }
         root.addView(shadow, FrameLayout.LayoutParams(-1, px(30f), Gravity.BOTTOM))
         root.addView(bottomBar, FrameLayout.LayoutParams(-1, px(150f), Gravity.BOTTOM))
-
-        // Header: the status bar area and the title bar on white (A11 status bar 120 + title bar 120).
-        header = FrameLayout(this)
-        header.setBackgroundColor(Color.WHITE)
-        titleBar = TitleBar(this)
-        titleBar.setTitle(titleText())
-        header.addView(titleBar, FrameLayout.LayoutParams(-1, -2))
-        if (backMode == BackMode.ARROW) titleBar.addLeftIcon("widget.titlebar.back").setOnClickListener { goBack() }
-        if (skipMode == SkipMode.RIGHT_BUTTON) {
-            titleBar.addRightView(SmallButton(this).apply {
-                buttonStyle = SmallButton.Style.STANDARD
-                setText(R.string.skip)
-                setOnClickListener { onSkip() }
-            })
+        if (!showBottomBar) {
+            shadow.visibility = View.GONE
+            bottomBar.visibility = View.GONE
         }
+
+        // The header (status bar area + title bar) is added last so its shadow lies over the content.
         root.addView(header, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 
         root.setOnApplyWindowInsetsListener { _, ins ->
@@ -144,7 +153,7 @@ abstract class WizardPageActivity : Activity() {
             header.post {
                 (content.layoutParams as FrameLayout.LayoutParams).apply {
                     topMargin = header.height
-                    bottomMargin = px(150f) + b.bottom
+                    bottomMargin = if (showBottomBar) px(150f) + b.bottom else b.bottom
                 }
                 content.requestLayout()
             }

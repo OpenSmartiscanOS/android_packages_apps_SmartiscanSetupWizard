@@ -6,4 +6,7 @@
     <bool name="config_onehand_left_key">true</bool>
     <bool name="config_onehand_right_keys">true</bool>
     <bool name="config_onehand_nav_keys">true</bool>
+    <!-- Language page (spec-b 3.5, A11 TalkBack branch): accessibility service "package/class" a second finger
+         held 5 s turns on; empty = none (LineageOS ships no screen reader). -->
+    <string name="config_setup_screen_reader" translatable="false"></string>
 </resources>
