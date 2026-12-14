@@ -49,4 +49,17 @@
     <string name="wifi_show_password">パスワードを表示</string>
     <string name="wifi_save">保存</string>
     <string name="setup_locale_next">次のステップ</string>
+    <!-- P1.6 grid, grid theme and theme pages (spec-b 5.4, 6.4, 7.6) -->
+    <string name="grid_title">デフォルトランチャーを選択</string>
+    <string name="grid_12">12グリッド</string>
+    <string name="grid_20">20グリッド</string>
+    <string name="grid_9">9グリッド</string>
+    <string name="grid_16">16グリッド</string>
+    <string name="gridtheme_title">テーマを選択</string>
+    <string name="gridtheme_material">マテリアルテーマ</string>
+    <string name="gridtheme_transparent">透明テーマ</string>
+    <string name="theme_title">テーマ</string>
+    <string name="theme_local">ローカルテーマ</string>
+    <string name="theme_current">現在</string>
+    <string name="setup_theme_apply_failed">このテーマを適用できません</string>
 </resources>

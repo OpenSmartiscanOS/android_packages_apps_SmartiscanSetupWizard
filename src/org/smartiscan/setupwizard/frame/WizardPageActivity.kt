@@ -28,7 +28,8 @@ import org.smartiscan.ui.widget.TitleBar
  * [WizardFlow]'s. Slide transitions are the A11 framework ones (300 ms, decelerate quad).
  */
 abstract class WizardPageActivity : Activity() {
-    enum class BackMode { ARROW, BLOCKED }
+    /** ARROW: title bar arrow and system back; NO_ARROW: no arrow, the system back still goes back (A11 grid page); BLOCKED: neither. */
+    enum class BackMode { ARROW, NO_ARROW, BLOCKED }
     enum class SkipMode { NONE, RIGHT_BUTTON }
 
     abstract val pageId: String
@@ -62,7 +63,7 @@ abstract class WizardPageActivity : Activity() {
     private lateinit var bottomBar: FrameLayout
     private var disabledToast = 0
     private var toast: Toast? = null
-    private val backCallback = OnBackInvokedCallback { if (backMode == BackMode.ARROW) goBack() }
+    private val backCallback = OnBackInvokedCallback { if (backMode != BackMode.BLOCKED) goBack() }
 
     protected fun px(v: Float) = Design.px(this, v)
 

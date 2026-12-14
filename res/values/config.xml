@@ -9,4 +9,10 @@
     <!-- Language page (spec-b 3.5, A11 TalkBack branch): accessibility service "package/class" a second finger
          held 5 s turns on; empty = none (LineageOS ships no screen reader). -->
     <string name="config_setup_screen_reader" translatable="false"></string>
+    <!-- Grid page (spec-b 5.2, Q8): the grid sizes offered, intersected with what the desktop supports (9, 12, 16,
+         20). Applications cannot read system properties, so a device overlays this list (default as the A11 R2). -->
+    <string-array name="config_setup_launcher_grids" translatable="false">
+        <item>12</item>
+        <item>20</item>
+    </string-array>
 </resources>

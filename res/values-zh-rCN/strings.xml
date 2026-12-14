@@ -49,4 +49,17 @@
     <string name="wifi_show_password">显示密码</string>
     <string name="wifi_save">保存</string>
     <string name="setup_locale_next">下一步</string>
+    <!-- P1.6 grid, grid theme and theme pages (spec-b 5.4, 6.4, 7.6) -->
+    <string name="grid_title">选择默认桌面</string>
+    <string name="grid_12">十二宫格</string>
+    <string name="grid_20">二十宫格</string>
+    <string name="grid_9">九宫格</string>
+    <string name="grid_16">十六宫格</string>
+    <string name="gridtheme_title">选择主题</string>
+    <string name="gridtheme_material">材质主题</string>
+    <string name="gridtheme_transparent">透明主题</string>
+    <string name="theme_title">桌面主题</string>
+    <string name="theme_local">本地主题</string>
+    <string name="theme_current">当前</string>
+    <string name="setup_theme_apply_failed">无法应用该主题</string>
 </resources>
