@@ -45,9 +45,14 @@ class FingerprintIntroActivity : WizardPageActivity() {
         }
         val side = px(30f)
         val banner = ThemeManager.from(this).getDrawable("app.setupwizard.banner.fingerprint")
+        // A11 draws the picture at its own height (467; the card shows 450 of it, the rest is transparent) and the tips
+        // keep their position: the first tip's top margin takes up the difference. Measured: stretching it to 450 made the art 9 px short.
+        val bannerHeight = banner?.intrinsicHeight?.takeIf { it > 0 } ?: px(BANNER_HEIGHT)
+        val bannerUp = if (banner != null) px(5f) else 0 // measured: the picture's art sits 5 px lower in it than in the A11 card
+        val tipsShift = bannerHeight - px(BANNER_HEIGHT) - bannerUp
         col.addView(View(this).apply { background = banner ?: FingerprintBannerFallback(this@FingerprintIntroActivity) },
-            LinearLayout.LayoutParams(-1, px(BANNER_HEIGHT)).apply {
-                leftMargin = side; rightMargin = side; topMargin = px(BANNER_TOP)
+            LinearLayout.LayoutParams(-1, bannerHeight).apply {
+                leftMargin = side; rightMargin = side; topMargin = px(BANNER_TOP) - bannerUp
             })
         // 3 tips: 77 from the left, 33.75 px #787878; gaps 20 (A11 fingerprint_setup_tips margins)
         for ((i, res) in intArrayOf(R.string.fp_tip1, R.string.fp_tip2, R.string.fp_tip3).withIndex()) {
@@ -61,7 +66,7 @@ class FingerprintIntroActivity : WizardPageActivity() {
                 lineHeight = px(40f)
             }, LinearLayout.LayoutParams(-1, -2).apply {
                 leftMargin = px(77f); rightMargin = px(77f)
-                topMargin = px(if (i == 0) TIPS_TOP else 26f)
+                topMargin = if (i == 0) px(TIPS_TOP) - tipsShift else px(26f)
             })
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; clipChildren = false }

@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.drawable.Drawable
+import org.smartiscan.sdk.theme.ThemeManager
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -24,7 +26,15 @@ class SetupPinPad(context: Context) : View(context) {
 
     var listener: Listener? = null
     private val s = Design.scale(context)
-    private val rowH = KEY_HEIGHT * s
+    /** Theme key art (app.setupwizard.keypad.*, 12 keys incl. blank) or null: then the keys are drawn below. */
+    private val art: Array<Drawable?>? = run {
+        val tm = ThemeManager.from(context)
+        val list = (0 until 12).map { i ->
+            tm.getDrawable("app.setupwizard.keypad." + when (val k = keyOf(i)) { BLANK -> "blank"; DELETE -> "delete"; else -> k.toString() })
+        }
+        if (list.all { it != null && it.intrinsicHeight > 0 }) list.toTypedArray() else null
+    }
+    private val rowH = art?.get(0)?.intrinsicHeight?.toFloat() ?: (KEY_HEIGHT * s)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF333333.toInt()
         textSize = 66f * s
@@ -80,6 +90,7 @@ class SetupPinPad(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         val cw = width / 3f
+        art?.let { drawArt(canvas, it); return }
         canvas.drawRect(0f, 0f, width.toFloat(), maxOf(1f, s), line)
         for (i in 0 until 12) {
             val k = keyOf(i)
@@ -109,6 +120,19 @@ class SetupPinPad(context: Context) : View(context) {
         }
     }
 
+    /** A11 pin_keyboard_layout: 3 columns of equal weight, each key its own 9-patch (digit drawn in it), pressed = highlight. */
+    private fun drawArt(canvas: Canvas, keys: Array<Drawable?>) {
+        val cw = width / 3f
+        for (i in 0 until 12) {
+            val d = keys[i] ?: continue
+            val l = (i % 3 * cw).toInt()
+            val t = (i / 3 * rowH).toInt()
+            d.setBounds(l, t, (l + cw).toInt(), (t + rowH).toInt())
+            d.state = if (i == pressed) intArrayOf(android.R.attr.state_pressed) else intArrayOf()
+            d.draw(canvas)
+        }
+    }
+
     companion object {
         private const val KEY_HEIGHT = 150f
         private const val BLANK = -1
@@ -120,6 +144,11 @@ class SetupPinPad(context: Context) : View(context) {
 class SetupPinDots(context: Context) : View(context) {
     private val s = Design.scale(context)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val tm = ThemeManager.from(context)
+    private val dotEmpty = tm.getDrawable("app.setupwizard.pin.dot_empty")
+    private val dotFull = tm.getDrawable("app.setupwizard.pin.dot_full")
+    private val dotError = tm.getDrawable("app.setupwizard.pin.dot_error")
+    private val themed = dotEmpty != null && dotFull != null && dotError != null
     var slots = 0
         set(v) { field = v; requestLayout(); invalidate() }
     var filled = 0
@@ -142,7 +171,12 @@ class SetupPinDots(context: Context) : View(context) {
         var x = (width - total) / 2 + d / 2
         val y = height / 2f
         for (i in 0 until n) {
-            if (i < filled) {
+            if (themed) {
+                val art = if (i < filled) (if (wrong) dotError!! else dotFull!!) else dotEmpty!!
+                val w = art.intrinsicWidth; val h = art.intrinsicHeight
+                art.setBounds((x - w / 2).toInt(), (y - h / 2).toInt(), (x + w / 2).toInt(), (y + h / 2).toInt())
+                art.draw(canvas)
+            } else if (i < filled) {
                 paint.style = Paint.Style.FILL
                 paint.color = if (wrong) 0xFFD44D44.toInt() else 0xFF4D4D4D.toInt()
                 canvas.drawCircle(x, y, d / 2, paint)

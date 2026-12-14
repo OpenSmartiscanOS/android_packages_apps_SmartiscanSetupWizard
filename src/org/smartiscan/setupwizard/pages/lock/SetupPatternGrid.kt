@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import org.smartiscan.sdk.theme.ThemeManager
 import org.smartiscan.ui.Design
 
 /**
@@ -34,6 +35,13 @@ class SetupPatternGrid(context: Context) : View(context) {
     private val s = Design.scale(context)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
+    private val tm = ThemeManager.from(context)
+    private val artBg = tm.getDrawable("app.setupwizard.pattern.bg")
+    private val artOn = tm.getDrawable("app.setupwizard.pattern.dot_on")
+    private val artWrong = tm.getDrawable("app.setupwizard.pattern.dot_wrong")
+    private val themed = artBg != null && artOn != null && artWrong != null
+    /** A11 KeyguardLockPatternView art: the selected dot (237 x 271) is drawn at 131 + 292 i, its centre at 249.5 + 292 i. */
+    private fun drawn(i: Int) = (249.5f + 292f * i) * s
 
     private val pad get() = 121f * s
     private val cell get() = (width - 2 * pad) / 3f
@@ -120,6 +128,7 @@ class SetupPatternGrid(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (themed) { drawThemed(canvas); return }
         val accent = if (wrong) 0xFFD44D44.toInt() else 0xFFE65E54.toInt()
         if (cells.isNotEmpty()) {
             path.reset()
@@ -149,6 +158,35 @@ class SetupPatternGrid(context: Context) : View(context) {
                 paint.color = 0xFFC8C8C8.toInt()
                 canvas.drawCircle(x, y, 17f * s, paint)
             }
+        }
+    }
+
+    private fun drawThemed(canvas: Canvas) {
+        val bg = artBg!!
+        val l = (width - bg.intrinsicWidth) / 2
+        bg.setBounds(l, 0, l + bg.intrinsicWidth, bg.intrinsicHeight)
+        bg.draw(canvas)
+        if (cells.isEmpty()) return
+        val accent = if (wrong) 0xFFAE0400.toInt() else 0xFF808080.toInt()
+        path.reset()
+        cells.forEachIndexed { i, c ->
+            val x = drawn(c % 3); val y = drawn(c / 3)
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        if (inProgress) path.lineTo(touchX, touchY)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 23f * s
+        paint.strokeJoin = Paint.Join.ROUND
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.color = accent
+        paint.alpha = 128
+        canvas.drawPath(path, paint)
+        val dot = if (wrong) artWrong!! else artOn!!
+        for (c in cells) {
+            val x = (131f * s + 292f * s * (c % 3)).toInt()
+            val y = (131f * s + 292f * s * (c / 3)).toInt()
+            dot.setBounds(x, y, x + dot.intrinsicWidth, y + dot.intrinsicHeight)
+            dot.draw(canvas)
         }
     }
 }

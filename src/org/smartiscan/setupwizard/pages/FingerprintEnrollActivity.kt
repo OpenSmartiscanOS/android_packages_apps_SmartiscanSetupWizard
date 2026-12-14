@@ -241,6 +241,10 @@ class FingerprintEnrollActivity : WizardPageActivity() {
         // The error picture replaces the line art; the title bar gets "重试" (A11 activate_dlg_positive).
         resultView.setImageDrawable(themes.getDrawable("app.setupwizard.fp.enroll_error") ?: ResultMark(this, false))
         resultView.alpha = 1f
+        themes.getDrawable("app.setupwizard.fp.badge_error")?.let {
+            badge.setImageDrawable(it)
+            badge.visibility = View.VISIBLE
+        }
         if (retry == null) {
             retry = SmallButton(this).apply {
                 buttonStyle = SmallButton.Style.STANDARD

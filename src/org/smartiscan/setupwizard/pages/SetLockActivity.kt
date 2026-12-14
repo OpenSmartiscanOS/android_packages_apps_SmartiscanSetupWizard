@@ -84,7 +84,9 @@ class SetLockActivity : WizardPageActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Debuggable builds only: a screenshot of the page can be taken when started with extra NO_SECURE (spec-b 9.3.3).
+        val noSecure = android.os.Build.TYPE != "user" && intent.getBooleanExtra(EXTRA_NO_SECURE, false)
+        if (!noSecure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     private fun kindOf(i: android.content.Intent): Kind = when (i.getIntExtra(EXTRA_TYPE, 0)) {
@@ -543,6 +545,7 @@ class SetLockActivity : WizardPageActivity() {
 
     companion object {
         const val EXTRA_TYPE = "org.smartiscan.setupwizard.extra.LOCK_TYPE"
+        const val EXTRA_NO_SECURE = "org.smartiscan.setupwizard.extra.NO_SECURE"
         const val EXTRA_VERIFY = "org.smartiscan.setupwizard.extra.LOCK_VERIFY"
         const val TYPE_PATTERN = 1
         const val TYPE_PIN4 = 2
