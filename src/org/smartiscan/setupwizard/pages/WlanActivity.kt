@@ -1,18 +1,21 @@
 package org.smartiscan.setupwizard.pages
 
 import android.content.BroadcastReceiver
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.StateListDrawable
 import android.net.NetworkInfo
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiConfiguration
 import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -20,6 +23,7 @@ import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -38,8 +42,8 @@ import org.smartiscan.ui.widget.ListItemText
  * spec-b 4): back arrow, "跳过" on the right and no bottom button (A11: connecting does not move on). Banner
  * (theme app.setupwizard.banner.wifi) joined to the WLAN switch, the state tips, the access points (connected,
  * saved, then by signal), "手动添加网络". A16 calls: WifiManager with NETWORK_SETTINGS (platform signed, reads
- * scan results without the location switch), no SDK. The A11 QR code row, details page and activation are left
- * out (user 2026-12-13). The A11 password page slides up as a page; here it is a dialog until the A11 layout is
+ * scan results without the location switch), no SDK. The A11 QR code row, per-network details page (the button opens
+ * the system Wi-Fi settings) and activation are left out (user 2026-12-13). The A11 password page slides up as a page; here it is a dialog until the A11 layout is
  * captured (spec-b 14 #2).
  */
 class WlanActivity : WizardPageActivity() {
@@ -184,13 +188,14 @@ class WlanActivity : WizardPageActivity() {
         apBox.visibility = if (aps.isEmpty()) View.GONE else View.VISIBLE
         aps.forEachIndexed { i, ap ->
             val row = ListItemText(this).apply {
+                val arrowView = getArrowView()
                 title = ap.ssid
                 val key = if (ap.secured) "app.setupwizard.wifi.signal_lock_${bars(ap.level)}" else "app.setupwizard.wifi.signal_${bars(ap.level)}"
                 setIcon(ThemeManager.from(context).getDrawable(key) ?: SignalGlyph(Design.scale(context), bars(ap.level), ap.secured))
                 summary = summaryOf(ap)
-                // TODO: A11 shows the round detail button (arrow_round_s_btn_*) on every row, enabled only for connected/saved
-                // APs; waits for a user decision, see /tmp/wizard-leftovers-research.md section 1 (app.setupwizard.wifi.detail).
-                setArrowVisible(false)
+                // A11: the round detail button is on every row, enabled only for connected or saved networks.
+                setArrowVisible(true)
+                setupDetailButton(arrowView, ap.connected || ap.ssid in savedHere)
                 groupPosition = when {
                     aps.size == 1 -> ListItem.GroupPosition.SINGLE
                     i == 0 -> ListItem.GroupPosition.TOP
@@ -201,6 +206,54 @@ class WlanActivity : WizardPageActivity() {
             }
             apBox.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
+    }
+
+    /**
+     * A11 AccessPointView.mDetailArrowView (arrow_round_s_btn_*, 90x120 design px). Public API has no per-network
+     * details intent, so the button opens the A16 Wi-Fi settings page (Settings.ACTION_WIFI_SETTINGS).
+     */
+    private fun setupDetailButton(v: ImageView, enabled: Boolean) {
+        v.isDuplicateParentStateEnabled = false
+        v.setImageDrawable(ThemeManager.from(this).getDrawable("app.setupwizard.wifi.detail")
+            ?: detailFallback(Design.scale(this)))
+        v.scaleType = ImageView.ScaleType.CENTER
+        v.isEnabled = enabled
+        v.isClickable = enabled
+        v.setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
+    }
+
+    private fun detailFallback(s: Float) = StateListDrawable().apply {
+        addState(intArrayOf(-android.R.attr.state_enabled), DetailGlyph(s, 0x4DB4B4B4))
+        addState(intArrayOf(android.R.attr.state_pressed), DetailGlyph(s, 0xFFD0D0D0.toInt()))
+        addState(intArrayOf(), DetailGlyph(s, 0xFFFFFFFF.toInt()))
+    }
+
+    /** Fallback detail button without the theme pictures: a round button with a grey right arrow. */
+    private class DetailGlyph(private val s: Float, private val face: Int) : android.graphics.drawable.Drawable() {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun getIntrinsicWidth() = (90 * s).toInt()
+        override fun getIntrinsicHeight() = (120 * s).toInt()
+        override fun draw(canvas: Canvas) {
+            val cx = bounds.exactCenterX()
+            val cy = bounds.exactCenterY()
+            val r = 33f * s
+            p.style = Paint.Style.FILL; p.color = face
+            canvas.drawCircle(cx, cy, r, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * s; p.color = 0xFFB4B4B4.toInt()
+            canvas.drawCircle(cx, cy, r, p)
+            p.strokeWidth = 4f * s; p.color = 0xFF787878.toInt(); p.strokeCap = Paint.Cap.ROUND
+            canvas.drawLine(cx - 4f * s, cy - 10f * s, cx + 6f * s, cy, p)
+            canvas.drawLine(cx + 6f * s, cy, cx - 4f * s, cy + 10f * s, p)
+        }
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
     }
 
     private fun bars(level: Int) = WifiManager.calculateSignalLevel(level, 4).coerceIn(0, 3)
